@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#fff0f5">
+    <title>POV · 伏黑甚尔</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #2a1528;
+            --ink-soft: rgba(42, 21, 40, 0.72);
+            --cream: #fff8fb;
+            --pink: #ff6b9d;
+            --pink-soft: rgba(255, 107, 157, 0.35);
+            --lavender: #b794f6;
+            --lavender-deep: #7c3aed;
+            --lavender-glow: rgba(183, 148, 246, 0.45);
+            --panel: rgba(255, 248, 251, 0.82);
+            --panel-border: rgba(255, 107, 157, 0.28);
+            --bg-fill: #f5eef8;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-fill);
+            color: var(--ink);
+            font-family: 'Zen Maru Gothic', 'Noto Sans JP', 'PingFang SC', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #bg {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, #fff 0%, var(--bg-fill) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #bg img {
+            display: block;
+            width: 100%;
+            max-width: 430px;
+            height: auto;
+            max-height: 100dvh;
+            object-fit: contain;
+            object-position: center center;
+            filter: brightness(1.02) contrast(1.02) saturate(1.05);
+            transition: filter 1.2s ease;
+        }
+
+        #bg-overlay {
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(180deg, rgba(255,248,251,0.15) 0%, transparent 45%, rgba(183,148,246,0.18) 70%, rgba(42,21,40,0.55) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #sparkle {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.35;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(255,107,157,0.25) 0 2px, transparent 3px),
+                radial-gradient(circle at 85% 30%, rgba(183,148,246,0.3) 0 2px, transparent 3px),
+                radial-gradient(circle at 70% 75%, rgba(255,107,157,0.2) 0 1.5px, transparent 2.5px);
+        }
+
+        #app {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 430px;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: calc(20px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ── Intro ── */
+        #intro-screen {
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .intro-hero {
+            width: 100%;
+            flex-shrink: 0;
+            padding-top: 10vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .intro-label {
+            display: inline-block;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.28em;
+            color: var(--lavender-deep);
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(183, 148, 246, 0.3);
+            border-radius: 999px;
+            padding: 4px 14px;
+            margin-bottom: 12px;
+            backdrop-filter: blur(8px);
+        }
+
+        .intro-hero h1 {
+            font-size: clamp(1.25rem, 5vw, 1.45rem);
+            font-weight: 700;
+            line-height: 1.4;
+            letter-spacing: 0.04em;
+            color: var(--ink);
+            text-shadow:
+                0 0 20px rgba(255, 255, 255, 0.9),
+                0 0 40px rgba(255, 255, 255, 0.8),
+                0 2px 8px rgba(255, 255, 255, 1);
+            max-width: 12em;
+            margin: 0 auto 10px;
+        }
+
+        .intro-series {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            color: var(--lavender-deep);
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.1) 0%, rgba(183, 148, 246, 0.15) 100%);
+            border: 1px solid rgba(183, 148, 246, 0.2);
+            padding: 4px 16px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .intro-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .intro-tag {
+            font-size: 0.6rem;
+            letter-spacing: 0.06em;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(183,148,246,0.35);
+            color: var(--lavender-deep);
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(6px);
+        }
+
+        .intro-tag.tag-r18 {
+            border-color: rgba(255,107,157,0.5);
+            color: #e11d74;
+            background: rgba(255,240,248,0.85);
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            letter-spacing: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .intro-bottom {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .headphones-box {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            background: var(--panel);
+            border: 1.5px solid var(--panel-border);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .headphones-box p {
+            font-size: 0.72rem;
+            line-height: 1.55;
+            letter-spacing: 0.04em;
+            color: var(--ink-soft);
+            animation: pulse-soft 3s ease-in-out infinite;
+        }
+
+        .intro-credit {
+            margin-top: 14px;
+            font-size: 0.58rem;
+            letter-spacing: 0.06em;
+            color: rgba(183, 148, 246, 0.55);
+            text-align: center;
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; text-shadow: 0 0 12px var(--lavender-glow); }
+        }
+
+        .btn {
+            background: rgba(255,255,255,0.75);
+            border: 1.5px solid var(--panel-border);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            padding: 13px 28px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            backdrop-filter: blur(8px);
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pink) 0%, var(--lavender) 100%);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 8px 24px var(--pink-soft);
+        }
+
+        .btn-primary:hover, .btn-primary:focus-visible {
+            box-shadow: 0 8px 32px var(--lavender-glow), 0 0 0 3px rgba(255,107,157,0.2);
+        }
+
+        .btn-secondary {
+            color: var(--lavender-deep);
+            border-color: rgba(183,148,246,0.4);
+        }
+
+        .btn-ghost {
+            font-size: 0.65rem;
+            padding: 7px 14px;
+            width: auto;
+            border-radius: 999px;
+            background: var(--panel);
+            border-color: var(--panel-border);
+            color: var(--ink-soft);
+        }
+
+        /* ── Player ── */
+        #player-screen {
+            justify-content: flex-end;
+            padding-top: calc(12px + var(--safe-top));
+        }
+
+        .player-top {
+            position: absolute;
+            top: calc(12px + var(--safe-top));
+            right: 16px;
+            left: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chapter-badge {
+            font-size: 0.58rem;
+            letter-spacing: 0.12em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--panel);
+            border: 1.5px solid var(--panel-border);
+            color: var(--lavender-deep);
+            backdrop-filter: blur(8px);
+        }
+
+        /* ── 场景气泡 ── */
+        .scene-bubble-wrap {
+            position: absolute;
+            top: calc(18% + var(--safe-top));
+            left: 16px;
+            right: 16px;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(8px) scale(0.98);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .scene-bubble-wrap.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .scene-bubble {
+            max-width: 92%;
+            padding: 14px 18px;
+            background: rgba(255, 248, 251, 0.92);
+            border: 2px solid rgba(255, 107, 157, 0.35);
+            border-radius: 20px 20px 20px 6px;
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.18), 0 2px 8px rgba(255, 107, 157, 0.12);
+            backdrop-filter: blur(12px);
+            position: relative;
+        }
+
+        .scene-bubble::before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            bottom: -8px;
+            width: 14px;
+            height: 14px;
+            background: rgba(255, 248, 251, 0.92);
+            border-right: 2px solid rgba(255, 107, 157, 0.35);
+            border-bottom: 2px solid rgba(255, 107, 157, 0.35);
+            transform: rotate(45deg);
+            border-radius: 0 0 3px 0;
+        }
+
+        .scene-bubble-label {
+            font-size: 0.56rem;
+            letter-spacing: 0.14em;
+            color: var(--pink);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .scene-bubble-text {
+            font-size: clamp(0.74rem, 3.1vw, 0.84rem);
+            line-height: 1.7;
+            color: var(--ink);
+            letter-spacing: 0.03em;
+        }
+
+        body.mode-part2 .scene-bubble {
+            border-color: rgba(124, 58, 237, 0.4);
+            background: rgba(248, 244, 255, 0.93);
+        }
+
+        body.mode-part2 .scene-bubble::before {
+            background: rgba(248, 244, 255, 0.93);
+            border-color: rgba(124, 58, 237, 0.4);
+        }
+
+        body.mode-part2 .scene-bubble-label {
+            color: var(--lavender-deep);
+        }
+
+        .subtitle-area {
+            width: 100%;
+            padding: 0 10px 8px;
+            flex-shrink: 0;
+            height: 28vh;
+            max-height: 28vh;
+            overflow: hidden;
+            position: relative;
+            mask-image: linear-gradient(transparent, #000 8%, #000 90%, transparent);
+            -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 90%, transparent);
+        }
+
+        .subtitle-area::-webkit-scrollbar { display: none; }
+
+        #sub-content {
+            position: relative;
+            transition: opacity 0.35s ease;
+            opacity: 0;
+            background: var(--panel);
+            border: 1.5px solid var(--panel-border);
+            border-radius: 18px;
+            padding: 14px 16px;
+            backdrop-filter: blur(12px);
+            will-change: transform;
+        }
+
+        #sub-content.show { opacity: 1; }
+
+        .sub-block {
+            margin-bottom: 10px;
+            padding: 8px 6px;
+            border-radius: 12px;
+        }
+
+        .sub-block:last-child { margin-bottom: 0; }
+
+        .sub-line-jp {
+            font-family: 'Noto Sans JP', 'Zen Maru Gothic', sans-serif;
+            font-size: clamp(0.78rem, 3.2vw, 0.88rem);
+            font-weight: 600;
+            line-height: 1.65;
+            text-align: center;
+            color: var(--ink);
+        }
+
+        .sub-line-zh {
+            font-size: clamp(0.66rem, 2.8vw, 0.74rem);
+            line-height: 1.55;
+            text-align: center;
+            color: var(--ink-soft);
+            margin-top: 4px;
+        }
+
+        .controls {
+            width: 100%;
+            padding: 10px 14px 0;
+            background: linear-gradient(transparent, rgba(255,248,251,0.88));
+        }
+
+        .seg-title {
+            font-size: 0.68rem;
+            letter-spacing: 0.08em;
+            color: var(--lavender-deep);
+            text-align: center;
+            margin-bottom: 10px;
+            min-height: 1.2em;
+        }
+
+        .progress-wrap {
+            width: 100%;
+            height: 4px;
+            background: rgba(183,148,246,0.2);
+            border-radius: 999px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--pink), var(--lavender-deep));
+            box-shadow: 0 0 10px var(--pink-soft);
+            transition: width 0.12s linear;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .transport {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time {
+            font-size: 0.62rem;
+            letter-spacing: 0.06em;
+            color: var(--ink-soft);
+            min-width: 32px;
+        }
+
+        .icon-btn {
+            background: var(--panel);
+            border: 1.5px solid var(--panel-border);
+            color: var(--lavender-deep);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(183,148,246,0.15);
+        }
+
+        .icon-btn:active { transform: scale(0.94); }
+        .icon { width: 16px; height: 16px; fill: currentColor; }
+
+        /* ── Playlist ── */
+        #playlist-screen {
+            justify-content: flex-start;
+            overflow: hidden;
+        }
+
+        .playlist-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+        }
+
+        .playlist-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--lavender-deep);
+        }
+
+        .playlist-scroll {
+            width: 100%;
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding-bottom: 12px;
+        }
+
+        .playlist-scroll::-webkit-scrollbar { display: none; }
+
+        .playlist-group { margin-bottom: 18px; }
+
+        .playlist-group-label {
+            font-size: 0.62rem;
+            letter-spacing: 0.18em;
+            color: var(--ink-soft);
+            margin-bottom: 8px;
+            padding-left: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .r18-inline {
+            font-size: 0.85rem;
+            padding: 0 2px;
+            border: none;
+            background: none;
+        }
+
+        .playlist-item {
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            margin-bottom: 6px;
+            background: var(--panel);
+            border: 1.5px solid rgba(183,148,246,0.2);
+            border-radius: 14px;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.76rem;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .playlist-item:active {
+            border-color: var(--pink);
+            box-shadow: 0 4px 20px var(--pink-soft);
+        }
+
+        .playlist-item-index {
+            font-size: 0.62rem;
+            color: var(--lavender);
+            margin-right: 8px;
+            font-weight: 700;
+        }
+
+        /* Part mood */
+        body.mode-part1 #bg img {
+            filter: brightness(1.05) contrast(1.02) saturate(1.08);
+        }
+
+        body.mode-part2 #bg img {
+            filter: brightness(0.92) contrast(1.04) saturate(1.1) hue-rotate(-4deg);
+        }
+
+        body.mode-part2 #bg-overlay {
+            background:
+                linear-gradient(180deg, rgba(255,248,251,0.1) 0%, transparent 40%, rgba(124,58,237,0.22) 72%, rgba(42,21,40,0.62) 100%);
+        }
+
+        @media (min-width: 431px) {
+            #app {
+                border-left: 1px solid rgba(183,148,246,0.15);
+                border-right: 1px solid rgba(183,148,246,0.15);
+            }
+        }
+    </style>
+</head>
+<body class="mode-part1">
+
+<div id="bg"><img src="./assets/bg.png" alt="伏黑甚尔"></div>
+<div id="bg-overlay"></div>
+<div id="sparkle"></div>
+
+<div id="app">
+
+    <div id="intro-screen" class="screen active">
+        <div class="intro-hero">
+            <p class="intro-label">POV AUDIO</p>
+            <h1>你是惠带回家的<br>那个同学</h1>
+            <p class="intro-series">伏黑甚尔 · 声音剧场</p>
+            <div class="intro-tags">
+                <span class="intro-tag">女性向</span>
+                <span class="intro-tag tag-r18">🔞</span>
+            </div>
+        </div>
+        <div class="intro-bottom">
+            <div class="headphones-box">
+                <p>🎧 请佩戴耳机 · 建议音量 30% 起</p>
+            </div>
+            <button id="start-btn" class="btn btn-primary">从头聆听</button>
+            <button id="open-playlist-btn" class="btn btn-secondary">播放列表</button>
+            <p class="intro-credit">Lewd sounds by Shinlalala</p>
+        </div>
+    </div>
+
+    <div id="playlist-screen" class="screen">
+        <div class="playlist-header">
+            <span class="playlist-title">♪ 播放列表</span>
+            <button id="playlist-back-btn" class="btn btn-ghost">返回</button>
+        </div>
+        <div class="playlist-scroll" id="playlist-list"></div>
+    </div>
+
+    <div id="player-screen" class="screen">
+        <div class="player-top">
+            <span class="chapter-badge" id="chapter-badge">PART 1 · 餐桌</span>
+            <button id="home-btn" class="btn btn-ghost">首页</button>
+        </div>
+
+        <div class="scene-bubble-wrap" id="scene-bubble-wrap" aria-live="polite">
+            <div class="scene-bubble">
+                <div class="scene-bubble-label" id="scene-bubble-label">场景</div>
+                <p class="scene-bubble-text" id="scene-bubble-text"></p>
+            </div>
+        </div>
+
+        <div class="subtitle-area">
+            <div id="sub-content"></div>
+        </div>
+
+        <div class="controls">
+            <div class="seg-title" id="seg-title"></div>
+            <div class="progress-wrap" id="progress-wrap">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="controls-row">
+                <span class="time" id="time-current">0:00</span>
+                <div class="transport">
+                    <button id="prev-btn" class="icon-btn" aria-label="上一章">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>
+                    </button>
+                    <button id="play-pause-btn" class="icon-btn" aria-label="播放/暂停">
+                        <svg class="icon pause-icon" viewBox="0 0 24 24" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        <svg class="icon play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <button id="next-btn" class="icon-btn" aria-label="下一章">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    </button>
+                </div>
+                <span class="time" id="time-total">0:00</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const playlist = {
+    part1: [
+        './audio/part1_ch01.mp3',
+        './audio/part1_ch02.mp3',
+        './audio/part1_ch03.mp3'
+    ],
+    part2: [
+        './audio/part2_ch01.mp3',
+        './audio/part2_ch02.mp3',
+        './audio/part2_ch03_with_sfx.mp3',
+        './audio/part2_ch04_with_sfx.mp3',
+        './audio/part2_ch05_with_sfx.mp3'
+    ]
+};
+
+const segTitles = {
+    part1: ['餐桌初见', '越界试探', '留宿之夜'],
+    part2: ['深夜来客', '气息与坦白', '默许之吻', '禁忌边缘', '沉沦']
+};
+
+// 章节之间的停顿时长（秒）— 自动续播时插入
+const PLAYLIST_GAPS_SEC = {
+    'part1:0': 1.5,
+    'part1:1': 1.5,
+    'part1:2->part2:0': 2.8,
+    'part2:0': 1.6,
+    'part2:1': 1.6,
+    'part2:2': 1.8,
+    'part2:3': 2.0
+};
+
+// 章节切换时的场景气泡文案
+const SCENE_BUBBLES = {
+    part1: [
+        {
+            label: '傍晚 · 餐桌',
+            text: '你被惠留在他家吃晚饭。厨房里飘来饭菜的香气，而他的父亲——那个传说中的男人，正坐在餐桌对面，懒洋洋地打量着你。',
+            duration: 4200
+        },
+        {
+            label: '餐桌 · 越界',
+            text: '他伸手替你擦去嘴角的酱汁。指尖擦过嘴唇的那一瞬间，你整个人僵住了。',
+            duration: 3800
+        },
+        {
+            label: '深夜 · 客房',
+            text: '夜色深了。惠说让你留宿，便回了自己房间。你独自走向客房——却总觉得，背后还有一道视线没有移开。',
+            duration: 4000,
+            atTime: 38
+        }
+    ],
+    part2: [
+        {
+            label: '深夜 · 客房',
+            text: '半夜里，你躺在客房的床上，迷迷糊糊间——听见了门被轻轻推开的声音。',
+            duration: 4500
+        },
+        {
+            label: '被窝 · 靠近',
+            text: '被子被掀开一角。一个温热的身体贴了上来，带着烟草和沐浴露混杂的气息，在耳边低低地说话。',
+            duration: 4200
+        },
+        {
+            label: '默许',
+            text: '他的嘴唇落下来。你本该推开他——可是，你没有开口。',
+            duration: 3800
+        },
+        {
+            label: '禁忌',
+            text: '「小声点。」——隔壁就是惠的房间。这个认知让每一声喘息都变成了禁忌。',
+            duration: 4000
+        },
+        {
+            label: '沉沦',
+            text: '……理智彻底断线。你甚至记不清，是从什么时候开始无法拒绝了。',
+            duration: 3800
+        }
+    ]
+};
+
+const sectionLabels = {
+    part1: 'PART 1 · 餐桌初见',
+    part2: 'PART 2 · 深夜客房'
+};
+
+const chapterBadge = {
+    part1: 'PART 1 · 餐桌',
+    part2: 'PART 2 · 客房'
+};
+
+const SECTION_ORDER = ['part1', 'part2'];
+
+let subtitles = { part1: [], part2: [] };
+let section = 'part1';
+let trackIdx = 0;
+let playing = false;
+let advancing = false;
+let sceneBubbleTimer = null;
+let sceneBubbleShown = false;
+let subtitleRafId = null;
+const audio = new Audio();
+const subtitleArea = () => document.querySelector('.subtitle-area');
+
+const $ = id => document.getElementById(id);
+const screens = {
+    intro: $('intro-screen'),
+    player: $('player-screen'),
+    playlist: $('playlist-screen')
+};
+const subContent = $('sub-content');
+const playIcon = document.querySelector('.play-icon');
+const pauseIcon = document.querySelector('.pause-icon');
+
+fetch('./subtitles.json')
+    .then(r => r.json())
+    .then(d => { subtitles = d; })
+    .catch(e => console.error('字幕加载失败', e));
+
+function fmt(s) {
+    if (!s || isNaN(s)) return '0:00';
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return `${m}:${sec < 10 ? '0' + sec : sec}`;
+}
+
+function showScreen(name) {
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    screens[name].classList.add('active');
+}
+
+function setMode(sec) {
+    document.body.className = 'mode-' + sec;
+    $('chapter-badge').textContent = chapterBadge[sec] || sec;
+}
+
+function escapeHtml(s) {
+    return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function getSegment(sec, idx) {
+    const arr = subtitles[sec];
+    if (!arr || idx >= arr.length) return null;
+    return arr[idx];
+}
+
+function getSubtitleShiftMax() {
+    const area = subtitleArea();
+    if (!area) return 0;
+    return Math.max(0, subContent.offsetHeight - area.clientHeight);
+}
+
+function applySubtitleFrame(t) {
+    if (!audio.duration) return;
+
+    const progress = Math.min(Math.max(t / audio.duration, 0), 1);
+    const maxShift = getSubtitleShiftMax();
+    const shift = maxShift > 0 ? maxShift * progress : 0;
+
+    subContent.style.transform = `translate3d(0, ${-shift}px, 0)`;
+}
+
+function subtitleTick() {
+    if (audio.paused) {
+        subtitleRafId = null;
+        return;
+    }
+    applySubtitleFrame(audio.currentTime);
+    subtitleRafId = requestAnimationFrame(subtitleTick);
+}
+
+function startSubtitleLoop() {
+    if (subtitleRafId != null) return;
+    subtitleRafId = requestAnimationFrame(subtitleTick);
+}
+
+function stopSubtitleLoop() {
+    if (subtitleRafId != null) {
+        cancelAnimationFrame(subtitleRafId);
+        subtitleRafId = null;
+    }
+}
+
+function checkSceneBubbleAtTime(t) {
+    if (sceneBubbleShown) return;
+    const scene = SCENE_BUBBLES[section] && SCENE_BUBBLES[section][trackIdx];
+    if (!scene || scene.atTime == null) return;
+    if (t < scene.atTime) return;
+
+    sceneBubbleShown = true;
+    $('scene-bubble-label').textContent = scene.label;
+    $('scene-bubble-text').textContent = scene.text;
+
+    const wrap = $('scene-bubble-wrap');
+    requestAnimationFrame(() => wrap.classList.add('show'));
+
+    if (sceneBubbleTimer) clearTimeout(sceneBubbleTimer);
+    sceneBubbleTimer = setTimeout(hideSceneBubble, scene.duration || 4000);
+}
+
+function renderSegment(seg) {
+    subContent.classList.remove('show');
+
+    if (!seg) {
+        subContent.innerHTML = '';
+        subContent.style.transform = '';
+        return;
+    }
+
+    const blocks = (seg.lines && seg.lines.length)
+        ? seg.lines
+        : [{ jp: seg.jp || '', zh: seg.zh || '' }];
+
+    subContent.innerHTML = blocks.map((b, i) => (
+        `<div class="sub-block" data-line="${i}">` +
+        `<p class="sub-line-jp">${escapeHtml(b.jp)}</p>` +
+        `<p class="sub-line-zh">${escapeHtml(b.zh)}</p>` +
+        `</div>`
+    )).join('');
+
+    subContent.style.transform = 'translate3d(0, 0, 0)';
+
+    requestAnimationFrame(() => {
+        subContent.classList.add('show');
+        applySubtitleFrame(audio.currentTime || 0);
+    });
+}
+
+function updateSegTitle() {
+    const titles = segTitles[section];
+    $('seg-title').textContent = titles && titles[trackIdx] ? titles[trackIdx] : '';
+}
+
+function enterPlayer(sec, idx, autoplay = true) {
+    showScreen('player');
+    setMode(sec);
+    loadTrack(sec, idx, autoplay);
+}
+
+function getPrevSection(sec) {
+    const i = SECTION_ORDER.indexOf(sec);
+    return i > 0 ? SECTION_ORDER[i - 1] : null;
+}
+
+function getNextSection(sec) {
+    const i = SECTION_ORDER.indexOf(sec);
+    return i >= 0 && i < SECTION_ORDER.length - 1 ? SECTION_ORDER[i + 1] : null;
+}
+
+function skipPrev() {
+    if (trackIdx > 0) {
+        loadTrack(section, trackIdx - 1, true);
+        return;
+    }
+    const prevSec = getPrevSection(section);
+    if (prevSec) {
+        const lastIdx = playlist[prevSec].length - 1;
+        loadTrack(prevSec, lastIdx, true);
+        return;
+    }
+    audio.currentTime = 0;
+    $('progress-fill').style.width = '0%';
+    $('time-current').textContent = '0:00';
+    applySubtitleFrame(0);
+}
+
+function getChapterGap(fromSec, fromIdx, toSec, toIdx) {
+    if (fromSec === 'part1' && fromIdx === 2 && toSec === 'part2' && toIdx === 0) {
+        return PLAYLIST_GAPS_SEC['part1:2->part2:0'] || 2.8;
+    }
+    const key = `${fromSec}:${fromIdx}`;
+    return PLAYLIST_GAPS_SEC[key] || 1.5;
+}
+
+function advanceAfterGap(fromSec, fromIdx) {
+    if (advancing) return;
+    let toSec = fromSec;
+    let toIdx = fromIdx + 1;
+
+    if (!playlist[fromSec] || toIdx >= playlist[fromSec].length) {
+        const nextSec = getNextSection(fromSec);
+        if (!nextSec) {
+            finishPlayback();
+            return;
+        }
+        toSec = nextSec;
+        toIdx = 0;
+    }
+
+    const gapMs = getChapterGap(fromSec, fromIdx, toSec, toIdx) * 1000;
+    advancing = true;
+    subContent.classList.remove('show');
+    showSceneBubble(toSec, toIdx);
+
+    setTimeout(() => {
+        advancing = false;
+        loadTrack(toSec, toIdx, true, true);
+    }, gapMs);
+}
+
+function skipNext() {
+    if (advancing) return;
+    const nextIdx = trackIdx + 1;
+    if (playlist[section] && nextIdx < playlist[section].length) {
+        loadTrack(section, nextIdx, true);
+        return;
+    }
+    const nextSec = getNextSection(section);
+    if (nextSec) {
+        loadTrack(nextSec, 0, true);
+        return;
+    }
+    finishPlayback();
+}
+
+function finishPlayback() {
+    audio.pause();
+    playing = false;
+    playIcon.style.display = 'block';
+    pauseIcon.style.display = 'none';
+    subContent.innerHTML = '<div class="sub-block"><p class="sub-line-jp">— fin —</p><p class="sub-line-zh">……</p></div>';
+    subContent.classList.add('show');
+    $('seg-title').textContent = '完';
+}
+
+function buildPlaylist() {
+    const list = $('playlist-list');
+    list.innerHTML = '';
+
+    SECTION_ORDER.forEach(sec => {
+        const group = document.createElement('div');
+        group.className = 'playlist-group';
+
+        const label = document.createElement('div');
+        label.className = 'playlist-group-label';
+        label.innerHTML = sectionLabels[sec];
+        if (sec === 'part2') {
+            label.innerHTML += ' <span class="r18-inline">🔞</span>';
+        }
+        group.appendChild(label);
+
+        segTitles[sec].forEach((title, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'playlist-item';
+            const num = idx + 1;
+            btn.innerHTML = `<span class="playlist-item-index">${String(num).padStart(2, '0')}</span>${title}`;
+            btn.addEventListener('click', () => enterPlayer(sec, idx, true));
+            group.appendChild(btn);
+        });
+
+        list.appendChild(group);
+    });
+}
+
+function hideSceneBubble() {
+    const wrap = $('scene-bubble-wrap');
+    wrap.classList.remove('show');
+    if (sceneBubbleTimer) {
+        clearTimeout(sceneBubbleTimer);
+        sceneBubbleTimer = null;
+    }
+}
+
+function showSceneBubble(sec, idx) {
+    return new Promise(resolve => {
+        hideSceneBubble();
+        const scene = SCENE_BUBBLES[sec] && SCENE_BUBBLES[sec][idx];
+        if (!scene || scene.atTime != null) {
+            resolve();
+            return;
+        }
+
+        $('scene-bubble-label').textContent = scene.label;
+        $('scene-bubble-text').textContent = scene.text;
+        subContent.classList.remove('show');
+
+        const wrap = $('scene-bubble-wrap');
+        requestAnimationFrame(() => wrap.classList.add('show'));
+
+        sceneBubbleTimer = setTimeout(() => {
+            hideSceneBubble();
+            resolve();
+        }, scene.duration || 4000);
+    });
+}
+
+buildPlaylist();
+
+async function loadTrack(sec, idx, autoplay, skipBubble = false) {
+    if (!playlist[sec] || idx >= playlist[sec].length) {
+        if (getNextSection(sec)) {
+            await loadTrack(getNextSection(sec), 0, autoplay, skipBubble);
+        } else {
+            finishPlayback();
+        }
+        return;
+    }
+
+    section = sec;
+    trackIdx = idx;
+    sceneBubbleShown = false;
+    setMode(sec);
+    audio.src = playlist[sec][idx];
+    updateSegTitle();
+    renderSegment(getSegment(sec, idx));
+
+    if (autoplay) {
+        if (!skipBubble) {
+            await showSceneBubble(sec, idx);
+        }
+        renderSegment(getSegment(sec, idx));
+        subContent.classList.add('show');
+        audio.play().catch(console.error);
+        playing = true;
+        playIcon.style.display = 'none';
+        pauseIcon.style.display = 'block';
+    } else {
+        hideSceneBubble();
+    }
+}
+
+function pausePlayback() {
+    audio.pause();
+    playing = false;
+    stopSubtitleLoop();
+    playIcon.style.display = 'block';
+    pauseIcon.style.display = 'none';
+}
+
+function goHome() {
+    pausePlayback();
+    stopSubtitleLoop();
+    hideSceneBubble();
+    setMode('part1');
+    subContent.classList.remove('show');
+    subContent.innerHTML = '';
+    $('progress-fill').style.width = '0%';
+    $('time-current').textContent = '0:00';
+    $('time-total').textContent = '0:00';
+    $('seg-title').textContent = '';
+    showScreen('intro');
+}
+
+function togglePlay() {
+    if (audio.paused) {
+        audio.play();
+        playing = true;
+        playIcon.style.display = 'none';
+        pauseIcon.style.display = 'block';
+        startSubtitleLoop();
+    } else {
+        pausePlayback();
+    }
+}
+
+$('start-btn').addEventListener('click', () => enterPlayer('part1', 0, true));
+$('open-playlist-btn').addEventListener('click', () => showScreen('playlist'));
+$('playlist-back-btn').addEventListener('click', () => showScreen('intro'));
+
+$('play-pause-btn').addEventListener('click', togglePlay);
+$('prev-btn').addEventListener('click', skipPrev);
+$('next-btn').addEventListener('click', skipNext);
+
+audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    $('progress-fill').style.width = (audio.currentTime / audio.duration * 100) + '%';
+    $('time-current').textContent = fmt(audio.currentTime);
+    checkSceneBubbleAtTime(audio.currentTime);
+});
+
+audio.addEventListener('play', startSubtitleLoop);
+audio.addEventListener('pause', stopSubtitleLoop);
+
+audio.addEventListener('loadedmetadata', () => {
+    $('time-total').textContent = fmt(audio.duration);
+    requestAnimationFrame(() => applySubtitleFrame(audio.currentTime || 0));
+});
+
+audio.addEventListener('seeked', () => {
+    sceneBubbleShown = false;
+    applySubtitleFrame(audio.currentTime);
+    checkSceneBubbleAtTime(audio.currentTime);
+});
+
+audio.addEventListener('ended', () => advanceAfterGap(section, trackIdx));
+
+$('progress-wrap').addEventListener('click', e => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    if (audio.duration) audio.currentTime = ratio * audio.duration;
+});
+
+$('home-btn').addEventListener('click', goHome);
+</script>
+</body>
+</html>
